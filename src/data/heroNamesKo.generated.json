@@ -1,6 +1,6 @@
 {
   "source": "https://worwiki.kr",
-  "fetchedAt": "2026-11-23T12:01:05.941Z",
+  "fetchedAt": "2026-11-30T13:09:09.357Z",
   "pages": {
     "abomination": {
       "ko": "증오",
@@ -17,6 +17,10 @@
     "aeon": {
       "ko": "이안",
       "en": "Aeon"
+    },
+    "aetherion": {
+      "ko": "에테리온",
+      "en": "Aetherion"
     },
     "ai": {
       "ko": "엘",
@@ -397,6 +401,10 @@
     "maul": {
       "ko": "모르",
       "en": "Maul"
+    },
+    "melisara": {
+      "ko": "멜리사라",
+      "en": "Melisara"
     },
     "meriel": {
       "ko": "메리엘",
