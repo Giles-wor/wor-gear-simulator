@@ -62,7 +62,6 @@ const CREDITS: Record<string, string> = {
   '영웅 티어표': '9enie',
   '장비 셋팅 가이드': '9enie',
   '장비 프리셋 기능': '9enie',
-  '공속표': '9enie',
   '탈변보석 팁': '9enie',
   '승화기능 팁': '9enie',
   '타이탄 1·2 배치도': '9enie',

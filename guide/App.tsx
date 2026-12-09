@@ -215,6 +215,22 @@ export default function App() {
         </p>
       </div>
 
+      <div className="guideNotice guideNoticeSpeed" role="note">
+        <strong>⚔️ 공격속도 셋팅 안내</strong>
+        <p>
+          상세보기에서는 공격속도 구간이 0.1 단위로 표기되지만, 실제로는 <b>0.123456처럼 더 세분화된
+          수치</b>가 존재해서 평타 기준 딜량에 차이가 납니다.
+        </p>
+        <p>
+          그래서 예전처럼 1속 차이로 치피·공보 등을 덜 맞추던 셋팅은 의미가 줄었습니다. (예: 555속 칼셋팅
+          딜러와 554속 딜러는 큰 차이가 없음)
+        </p>
+        <p>
+          이제는 공격속도 구간을 신경 쓰지 말고, <b>드라큘라처럼 공속이 높을수록 이득</b>이라고 생각하고
+          셋팅하시면 됩니다.
+        </p>
+      </div>
+
       {!hasAnyGuide ? (
         <div className="guideEmptyGlobal">
           <p>아직 등록된 공략 이미지가 없습니다.</p>

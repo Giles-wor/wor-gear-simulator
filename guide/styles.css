@@ -475,3 +475,8 @@
     height: 48px;
   }
 }
+
+/* ── 공격속도 안내 배너 ── */
+.guideNoticeSpeed p + p {
+  margin-top: 6px;
+}
