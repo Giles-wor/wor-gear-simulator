@@ -5,12 +5,16 @@
 import type { GuildContent } from './types'
 import { ensureMemberTable } from './memberTable'
 import heroList from './defenseHeroes.json'
+import { HIDDEN_HEROES } from './hidden'
 
 export const DEFENSE_TABLE_TITLE = '길드전 방어덱 각성'
 
 export type DefenseHero = { nick: string; name: string }
-export const DEFENSE_HEROES: DefenseHero[] = heroList as DefenseHero[]
-const byName = new Map(DEFENSE_HEROES.map((h) => [h.name, h]))
+/** 데이터에 보관하는 영웅 전체(숨김 포함). */
+export const ALL_DEFENSE_HEROES: DefenseHero[] = heroList as DefenseHero[]
+/** 화면에 보이는 영웅. 숨김은 guild/hidden.json. */
+export const DEFENSE_HEROES: DefenseHero[] = ALL_DEFENSE_HEROES.filter((h) => !HIDDEN_HEROES.has(h.name))
+const byName = new Map(ALL_DEFENSE_HEROES.map((h) => [h.name, h]))
 
 /** 입력 가능한 각성 값('' = X). */
 export const AWAKEN_OPTIONS = ['', '0', '1', '2', '3', '4', '5']
@@ -56,7 +60,8 @@ export function defenseHeroNick(name: string): string {
 export function ensureDefenseTable(content: GuildContent): GuildContent {
   return ensureMemberTable(content, {
     title: DEFENSE_TABLE_TITLE,
-    columns: DEFENSE_HEROES.map((h) => h.name),
+    // 숨긴 영웅도 열은 유지 → 저장해도 예전 각성 값이 지워지지 않음
+    columns: ALL_DEFENSE_HEROES.map((h) => h.name),
     note: '길드전 방어덱 영웅 각성. X = 미보유, 0 = 노각성, 1~5 = 각성. 멤버는 진행 현황 표 기준으로 동기화됩니다.',
   })
 }

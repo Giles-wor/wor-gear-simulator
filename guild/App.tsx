@@ -14,6 +14,7 @@ import {
 } from './defenseHeroes'
 import { memberValues } from './memberTable'
 import { migrateMainTable, MAIN_HEADERS } from './migrate'
+import { visibleTable } from './hidden'
 import { parseNum } from './thresholds'
 import { loadRemoteBlob, saveRemoteBlob, supabaseEnabled, LEGACY_ID } from './supabase'
 import { AdminPanel } from './components/AdminPanel'
@@ -443,7 +444,7 @@ function ReadView({
               />
             )}
             <ResponsiveTable
-              table={table}
+              table={visibleTable(table)}
               fallbackDate={content.updatedAt}
               headerIcon={headerIcon}
               memberExtra={marExtra}

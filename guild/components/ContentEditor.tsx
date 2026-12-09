@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
 import type { GuildCell, GuildContent, GuildTable, RowMeta } from '../types'
 import { cellOf, titleColIndex } from './ResponsiveTable'
+import { isHiddenColumn } from '../hidden'
 import { parseNum } from '../thresholds'
 import { AWAKEN_OPTIONS, awakenLabel, DEFENSE_TABLE_TITLE, defenseHeroNick } from '../defenseHeroes'
 
@@ -275,7 +276,7 @@ export function ContentEditor({
                   {isDefense && <p className="guildEditHint">X = 미보유, 0 = 노각성, 1~5 = 각성</p>}
                   <div className={gridClass}>
                     {table.headers.map((h, ci) => {
-                      if (ci === tc) return null
+                      if (ci === tc || isHiddenColumn(h)) return null
                       const cell = table.rows[ri][ci] ?? ''
 
                       // 방어덱 영웅: 프로필 + 각성 선택(X/0~5)
