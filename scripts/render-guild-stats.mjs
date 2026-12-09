@@ -1,4 +1,4 @@
-// 카톡 방장봇용 길드 집계 이미지 생성 (마병 레벨 / 방어덱 영웅 각성).
+// 카톡 방장봇용 길드 집계 이미지 생성 (마병 레벨 / 방어덱 영웅 각성 / 귀투 / 업데이트 / 타천 일반·하드 점수).
 //
 // Supabase 의 길드 암호문을 GUILD_CODE 로 복호화 → 표 HTML 을 그려 PNG 로 캡처 →
 //   dist/stats/<토큰>/soldiers.png, heroes.png (+ -og.png 썸네일), soldiers.html, heroes.html, index.html
@@ -404,6 +404,73 @@ li .r{color:#9a9ca5;width:30px}li .n{flex:1;overflow:hidden;white-space:nowrap}l
   return `<!doctype html><meta charset="utf-8"><style>${css}</style><div class="og"><h1>업데이트 오래된 순 TOP 10</h1><div class="sub">${esc(stamp)} 기준 · ${STALE_DAYS}일 넘음/기록 없음 ${staleN}명 · 눌러서 전체 보기</div><ol>${top.map(item).join('')}</ol></div>`
 }
 
+// 타천한 쌍둥이 유해 점수 순위(일반/하드). 진행 현황 표의 해당 열, 컷은 guild/thresholds.ts 와 같은 값.
+const THRESHOLDS = (() => {
+  const src = readFileSync(resolve(GUILD, 'thresholds.ts'), 'utf8')
+  const map = {}
+  for (const m of src.matchAll(/^\s*'([^']+)'\s*:\s*(\d+)/gm)) map[m[1]] = Number(m[2])
+  return map
+})()
+const SCORE_VIEWS = [
+  { slug: 'twin-normal', short: 'tn', header: '타천한 쌍둥이 유해(일반)', old: '타천한 쌍둥이 유해', title: '타천 일반', color: '#8fe3a8' },
+  { slug: 'twin-hard', short: 'th', header: '타천한 쌍둥이 유해(하드)', title: '타천 하드', color: '#ff8f6b' },
+]
+const scoreView = (view) => {
+  const col = (h) => (main ? main.headers.indexOf(h) : -1)
+  let i = col(view.header)
+  if (i < 0 && view.old) i = col(view.old)
+  const tc = main ? titleColIndex(main.headers) : 0
+  const byName = new Map()
+  for (const r of main?.rows ?? []) {
+    const name = cellOf(r[tc] ?? '').trim()
+    if (name) byName.set(name, i >= 0 ? parseNum(cellOf(r[i] ?? '')) : null)
+  }
+  const rows = members
+    .map((m) => ({ m, n: byName.get(m) ?? null }))
+    .sort((a, b) => (b.n != null) - (a.n != null) || (b.n ?? 0) - (a.n ?? 0) || a.m.localeCompare(b.m, 'ko'))
+  const ranked = rows.filter((r) => r.n != null)
+  const cut = THRESHOLDS[view.header] ?? null
+  const avg = ranked.length ? ranked.reduce((a, r) => a + r.n, 0) / ranked.length : 0
+  return { rows, ranked, cut, avg }
+}
+
+function renderScoreHtml(view) {
+  const { rows, ranked, cut, avg } = scoreView(view)
+  const max = Math.max(1, ...ranked.map((r) => r.n))
+  let rank = 0
+  const body = rows
+    .map((r) => {
+      const low = r.n != null && cut != null && r.n < cut
+      const rk = r.n != null ? ++rank : ''
+      const val = r.n != null ? `<span class="bar" style="width:${(r.n / max) * 100}%"></span><b>${fmt(r.n)}</b>` : '<b class="z">·</b>'
+      return `<tr${low ? ' class="lo"' : ''}><td class="rk">${rk}</td><td class="nm">${esc(r.m)}</td><td class="sc">${val}</td></tr>`
+    })
+    .join('')
+  const lowN = cut != null ? ranked.filter((r) => r.n < cut).length : 0
+  const cutTxt = cut != null ? ` · 컷 ${fmt(cut)} (미달 빨강 ${lowN}명)` : ''
+  const css = `${CSS}
+td.rk{width:34px;color:#9a9ca5;font-size:13px}
+td.sc{width:320px;position:relative;text-align:right;padding:0 10px;font-size:15px}td.sc b{position:relative;color:${view.color}}td.sc b.z{color:#444}
+td.sc .bar{position:absolute;left:0;top:3px;bottom:3px;background:#2b3f63;border-radius:0 4px 4px 0}
+tr.lo td.sc b{color:#ff8f8f}tr.lo td.sc .bar{background:#5a2b33}`
+  return `<!doctype html><meta charset="utf-8"><style>${css}</style><div class="wrap"><h1 style="color:${view.color}">${esc(view.title)} 점수 순위</h1><div class="sub">${esc(stamp)} 기준 · 입력 ${ranked.length}/${members.length}명 · 평균 ${fmt(avg)}${cutTxt}</div><table><tr><th>#</th><th>캐릭명</th><th style="color:${view.color}">${esc(view.title)} 점수</th></tr>${body}</table></div>`
+}
+
+function renderScoreOg(view) {
+  const { ranked, cut, avg } = scoreView(view)
+  const top = ranked.slice(0, 10)
+  const item = (r, i) =>
+    `<li><span class="r">${i + 1}</span><span class="n">${esc(r.m)}</span><b${cut != null && r.n < cut ? ' class="lo"' : ''}>${fmt(r.n)}</b></li>`
+  const css = `body{margin:0;background:#14161c;color:#e8e8ea;font-family:'Noto Sans CJK KR','Noto Sans KR','WenQuanYi Zen Hei',sans-serif}
+.og{width:1200px;height:600px;box-sizing:border-box;padding:26px 36px;display:flex;flex-direction:column;border-top:10px solid ${view.color}}
+h1{font-size:44px;margin:0;color:${view.color}}.sub{font-size:20px;color:#9a9ca5;margin:4px 0 14px}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,1fr);gap:8px 40px;flex:1}
+li{display:flex;align-items:center;gap:14px;font-size:28px;background:#1a1c23;border-radius:10px;padding:0 18px}
+li .r{color:#9a9ca5;width:30px}li .n{flex:1;overflow:hidden;white-space:nowrap}li b{color:${view.color}}li b.lo{color:#ff8f8f}`
+  const cutTxt = cut != null ? ` · 컷 ${fmt(cut)}` : ''
+  return `<!doctype html><meta charset="utf-8"><style>${css}</style><div class="og"><h1>${esc(view.title)} TOP 10</h1><div class="sub">${esc(stamp)} 기준 · 입력 ${ranked.length}/${members.length}명 · 평균 ${fmt(avg)}${cutTxt} · 눌러서 전체 보기</div><ol>${top.map(item).join('')}</ol></div>`
+}
+
 const pages = [
   {
     file: 'soldiers.png',
@@ -433,6 +500,7 @@ const pages = [
   },
   ...POWER_VIEWS.map((v) => ({ file: `${v.slug}.png`, html: renderPowerHtml(v), og: renderPowerOg(v) })),
   { file: 'update.png', html: renderUpdateHtml(), og: renderUpdateOg() },
+  ...SCORE_VIEWS.map((v) => ({ file: `${v.slug}.png`, html: renderScoreHtml(v), og: renderScoreOg(v) })),
 ]
 
 // ── 캡처 ──
@@ -485,6 +553,9 @@ for (const pv of POWER_VIEWS) {
   writeFileSync(resolve(outDir, `${pv.slug}.html`), page(`${pv.title} 순위`, [[`${pv.slug}.png`, `${pv.title} 순위`]], `${pv.slug}-og.png`))
 }
 writeFileSync(resolve(outDir, 'update.html'), page('업데이트 오래된 순', [['update.png', '업데이트 오래된 순']], 'update-og.png'))
+for (const sv of SCORE_VIEWS) {
+  writeFileSync(resolve(outDir, `${sv.slug}.html`), page(`${sv.title} 점수 순위`, [[`${sv.slug}.png`, `${sv.title} 점수 순위`]], `${sv.slug}-og.png`))
+}
 // 예전 power.html 링크는 1귀투로 유지.
 writeFileSync(resolve(outDir, 'power.html'), page('1귀투 순위', [['power1.png', '1귀투 순위']], 'power1-og.png'))
 writeFileSync(
@@ -496,6 +567,7 @@ writeFileSync(
       ['heroes.png', '방어덱 영웅 각성 현황'],
       ...POWER_VIEWS.map((pv) => [`${pv.slug}.png`, `${pv.title} 순위`]),
       ['update.png', '업데이트 오래된 순'],
+      ...SCORE_VIEWS.map((sv) => [`${sv.slug}.png`, `${sv.title} 점수 순위`]),
     ],
     'soldiers-og.png',
   ),
@@ -510,6 +582,7 @@ const shortPages = [
   ['h', '방어덱 영웅 각성 현황', 'heroes'],
   ...POWER_VIEWS.map((pv) => [pv.slug.replace('power-total', 'pt').replace('power', 'p'), `${pv.title} 순위`, pv.slug]),
   ['u', '업데이트 오래된 순', 'update'],
+  ...SCORE_VIEWS.map((sv) => [sv.short, `${sv.title} 점수 순위`, sv.slug]),
 ]
 for (const [name, title, file] of shortPages) {
   writeFileSync(resolve(shortDir, `${name}.html`), page(title, abs([[`${file}.png`, title]]), `${file}-og.png`))
