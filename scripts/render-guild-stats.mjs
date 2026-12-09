@@ -173,13 +173,19 @@ function iconData(dir, key) {
   const mime = MIME[extname(f).toLowerCase()] ?? 'image/png'
   return `data:${mime};base64,${readFileSync(resolve(full, f)).toString('base64')}`
 }
-const soldiers = JSON.parse(readFileSync(resolve(GUILD, 'soldiers.json'), 'utf8')).map((n) => ({
+// 길드원 페이지에서 숨긴 마병·영웅(guild/hidden.json)은 이미지에서도 뺌.
+const HIDDEN = JSON.parse(readFileSync(resolve(GUILD, 'hidden.json'), 'utf8'))
+const soldiers = JSON.parse(readFileSync(resolve(GUILD, 'soldiers.json'), 'utf8'))
+  .filter((n) => !HIDDEN.soldiers.includes(n))
+  .map((n) => ({
   key: n,
   label: '',
   alt: n.slice(0, 3),
   icon: iconData('soldiers', soldierKey(n)),
 }))
-const heroes = JSON.parse(readFileSync(resolve(GUILD, 'defenseHeroes.json'), 'utf8')).map((h) => ({
+const heroes = JSON.parse(readFileSync(resolve(GUILD, 'defenseHeroes.json'), 'utf8'))
+  .filter((h) => !HIDDEN.heroes.includes(h.name))
+  .map((h) => ({
   key: h.name,
   label: h.nick,
   alt: h.nick,
