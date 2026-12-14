@@ -1,6 +1,6 @@
 {
   "source": "https://worwiki.kr",
-  "fetchedAt": "2026-12-07T12:54:42.750Z",
+  "fetchedAt": "2026-12-14T18:46:15.116Z",
   "pages": {
     "abomination": {
       "ko": "증오",
@@ -449,6 +449,10 @@
     "raiden": {
       "ko": "레이든",
       "en": "Raiden"
+    },
+    "ratcher": {
+      "ko": "래처",
+      "en": "Ratcher"
     },
     "razaak": {
       "ko": "레자겔",
