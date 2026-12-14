@@ -42,5 +42,5 @@ export const generatedBanners: Partial<
 
 export const generatedSource: { url: string; fetchedAt: string } | null = {
   "url": "https://watcher-of-realms.fandom.com/wiki/Banner",
-  "fetchedAt": "2026-12-07T12:53:51.746Z"
+  "fetchedAt": "2026-12-14T18:46:11.838Z"
 }
