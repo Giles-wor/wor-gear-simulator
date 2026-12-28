@@ -217,7 +217,7 @@ export const heroes: Omit<Hero, 'awakeningAtkBonus' | 'burstAtkBonusPer100Aspd'>
     "block": 3,
     "cost": 18,
     "revivalTime": 60,
-    "baseInterval": 2.4,
+    "baseInterval": 5,
     "attackSpeed": 100,
     "critRate": 0,
     "critDmg": 0,
