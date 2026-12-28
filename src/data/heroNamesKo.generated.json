@@ -1,6 +1,6 @@
 {
   "source": "https://worwiki.kr",
-  "fetchedAt": "2026-12-21T10:16:15.862Z",
+  "fetchedAt": "2026-12-28T11:01:51.443Z",
   "pages": {
     "abomination": {
       "ko": "증오",
@@ -138,6 +138,10 @@
       "ko": "드라큘라",
       "en": "Count Dracula"
     },
+    "cowardly-lion": {
+      "ko": "겁쟁이 사자",
+      "en": "Cowardly Lion"
+    },
     "crach": {
       "ko": "크레시",
       "en": "Crach"
@@ -185,6 +189,10 @@
     "dolores": {
       "ko": "델로레스",
       "en": "Dolores"
+    },
+    "dorothy-gale": {
+      "ko": "도로시 게일",
+      "en": "Dorothy Gale"
     },
     "dr-van-helsing": {
       "ko": "반헬싱",
@@ -482,6 +490,10 @@
       "ko": "사티",
       "en": "Sadie"
     },
+    "scarecrow": {
+      "ko": "허수아비",
+      "en": "Scarecrow"
+    },
     "scorch": {
       "ko": "스코치",
       "en": "Scorch"
@@ -533,6 +545,10 @@
     "thunkles": {
       "ko": "상크",
       "en": "Thunkles"
+    },
+    "tin-woodman": {
+      "ko": "양철 나무꾼",
+      "en": "Tin Woodman"
     },
     "titus": {
       "ko": "티투스",
